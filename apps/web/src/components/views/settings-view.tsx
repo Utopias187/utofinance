@@ -102,7 +102,13 @@ function DataCard() {
 
   const importFile = async (file: File) => {
     if (file.size > MAX_IMPORT_BYTES) return toast.error("That file is too large to be a backup.");
-    const result = parseBackup(await file.text());
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      return toast.error("That file could not be read. Try choosing it again.");
+    }
+    const result = parseBackup(text);
     if (!result.ok) return toast.error(result.error);
     replaceData(result.data);
     toast.success("Backup imported. Your plan was replaced.");

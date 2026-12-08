@@ -3,7 +3,6 @@ import { useFinanceStore } from "./finance-store";
 import { isIndexedDbAvailable, readRecord, writeRecord } from "./idb";
 import { DATA_FORMAT_VERSION, financeDataSchema, firstIssue } from "./schema";
 
-const SAVE_DELAY_MS = 250;
 const CHANNEL = "utofinance:plan";
 
 type LoadResult = { ok: true; data: FinanceData | null } | { ok: false; error: string };
@@ -29,8 +28,10 @@ export function recoverWith(data: FinanceData): void {
 }
 
 /**
- * Loads the saved plan from IndexedDB, then writes every change back after a
- * short pause. Other open tabs are told about each save and reload it, so two
+ * Loads the saved plan from IndexedDB, then writes every change back as it
+ * happens. Changes come from form submissions, not keystrokes, so there is
+ * nothing to batch, and writing at once means a reload can never drop the
+ * last edit. Other open tabs are told about each save and reload it, so two
  * windows never overwrite each other with stale copies. Returns a cleanup.
  */
 export function startPersistence(): () => void {
@@ -41,29 +42,21 @@ export function startPersistence(): () => void {
   }
 
   const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(CHANNEL);
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  let pending: FinanceData | null = null;
   let applyingRemote = false;
+  let saving = 0;
   let stopped = false;
 
-  const save = async () => {
-    timer = null;
-    const data = pending;
-    pending = null;
-    if (!data) return;
+  const save = async (data: FinanceData) => {
+    saving += 1;
     try {
       await writeRecord({ version: DATA_FORMAT_VERSION, savedAt: new Date().toISOString(), data });
       channel?.postMessage("saved");
       if (store.getState().error) store.setState({ error: null });
     } catch (error) {
       store.setState({ error: `Changes could not be saved on this device: ${describe(error)}` });
+    } finally {
+      saving -= 1;
     }
-  };
-
-  const flush = () => {
-    if (timer === null) return;
-    clearTimeout(timer);
-    void save();
   };
 
   const applyStored = async () => {
@@ -88,30 +81,20 @@ export function startPersistence(): () => void {
   const unsubscribe = store.subscribe((state, previous) => {
     if (applyingRemote || state.data === previous.data) return;
     if (state.status !== "ready" || !state.persistent) return;
-    pending = state.data;
-    if (timer !== null) clearTimeout(timer);
-    timer = setTimeout(() => void save(), SAVE_DELAY_MS);
+    void save(state.data);
   });
 
+  // A save from this tab is still in flight, so its own copy is newer than anything stored.
   const onMessage = () => {
-    if (pending === null) void applyStored();
+    if (saving === 0) void applyStored();
   };
-  const onHide = () => {
-    if (document.visibilityState === "hidden") flush();
-  };
-
   channel?.addEventListener("message", onMessage);
-  window.addEventListener("pagehide", flush);
-  document.addEventListener("visibilitychange", onHide);
   void applyStored();
 
   return () => {
     stopped = true;
-    flush();
     unsubscribe();
     channel?.removeEventListener("message", onMessage);
     channel?.close();
-    window.removeEventListener("pagehide", flush);
-    document.removeEventListener("visibilitychange", onHide);
   };
 }
