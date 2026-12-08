@@ -1,0 +1,151 @@
+/**
+ * The persisted plan. This shape is the contract with the Rust engine
+ * (crates/engine/src/model.rs); crates/engine/tests/serde_contract.rs pins it.
+ * Amounts are whole cents, rates are basis points (1% = 100), dates are YYYY-MM-DD.
+ */
+export type Cents = number;
+export type BasisPoints = number;
+export type ISODate = string;
+/** Calendar month as YYYY-MM. */
+export type MonthKey = string;
+
+export const SUPPORTED_CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "MXN", "INR"] as const;
+export type CurrencyCode = (typeof SUPPORTED_CURRENCIES)[number];
+
+export const FREQUENCIES = ["weekly", "biweekly", "semimonthly", "monthly", "quarterly", "annual", "once"] as const;
+export type Frequency = (typeof FREQUENCIES)[number];
+
+export const DEDUCTION_KINDS = ["tax", "retirement", "insurance", "other"] as const;
+export type DeductionKind = (typeof DEDUCTION_KINDS)[number];
+
+export type DeductionAmount = { type: "fixed"; amountCents: Cents } | { type: "percent"; rateBps: BasisPoints };
+
+export interface Deduction {
+  id: string;
+  name: string;
+  kind: DeductionKind;
+  amount: DeductionAmount;
+}
+
+interface Scheduled {
+  frequency: Frequency;
+  /** First occurrence, and the anchor for weekly, biweekly, monthly, quarterly and yearly steps. */
+  startDate: ISODate;
+  endDate?: ISODate;
+}
+
+export interface IncomeSource extends Scheduled {
+  id: string;
+  name: string;
+  /** Gross pay for one paycheck or payment. */
+  grossCents: Cents;
+  deductions: Deduction[];
+}
+
+export const EXPENSE_CATEGORIES = [
+  "housing",
+  "utilities",
+  "transportation",
+  "groceries",
+  "dining",
+  "insurance",
+  "healthcare",
+  "debt",
+  "subscriptions",
+  "childcare",
+  "education",
+  "personal",
+  "entertainment",
+  "travel",
+  "gifts",
+  "other",
+] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+
+export interface Expense extends Scheduled {
+  id: string;
+  name: string;
+  amountCents: Cents;
+  category: ExpenseCategory;
+  essential: boolean;
+  autopay: boolean;
+}
+
+export interface BudgetLimit {
+  category: ExpenseCategory;
+  monthlyLimitCents: Cents;
+}
+
+export const GOAL_KINDS = ["emergency", "purchase", "debt", "travel", "education", "other"] as const;
+export type GoalKind = (typeof GOAL_KINDS)[number];
+
+export interface Goal {
+  id: string;
+  name: string;
+  kind: GoalKind;
+  targetCents: Cents;
+  savedCents: Cents;
+  monthlyContributionCents: Cents;
+  targetDate?: ISODate;
+  apyBps: BasisPoints;
+}
+
+export const ACCOUNT_TYPES = ["401k", "403b", "ira", "roth-ira", "hsa", "brokerage", "other"] as const;
+export type AccountType = (typeof ACCOUNT_TYPES)[number];
+
+/** Whole-percent split that adds up to 100. */
+export interface Allocation {
+  stocks: number;
+  bonds: number;
+  cash: number;
+}
+
+export interface InvestmentAccount {
+  id: string;
+  name: string;
+  type: AccountType;
+  balanceCents: Cents;
+  monthlyContributionCents: Cents;
+  /** "paycheck" contributions are payroll deductions and are not taken from take-home pay again. */
+  fundedBy: "paycheck" | "cash";
+  /** Employer match as a share of the employee contribution (5000 = 50%). */
+  employerMatchBps: BasisPoints;
+  expectedReturnBps: BasisPoints;
+  allocation: Allocation;
+}
+
+export interface ScenarioEvent {
+  id: string;
+  label: string;
+  monthOffset: number;
+  /** Positive adds cash, negative removes it. */
+  amountCents: Cents;
+}
+
+export interface Scenario {
+  id: string;
+  name: string;
+  horizonMonths: number;
+  incomeChangeBps: BasisPoints;
+  expenseChangeBps: BasisPoints;
+  extraMonthlyExpenseCents: Cents;
+  extraMonthlySavingsCents: Cents;
+  incomeInterruption: { startOffset: number; months: number } | null;
+  events: ScenarioEvent[];
+}
+
+export interface Settings {
+  currency: CurrencyCode;
+  startingBalanceCents: Cents;
+  weekStartsOn: 0 | 1;
+}
+
+export interface FinanceData {
+  incomes: IncomeSource[];
+  expenses: Expense[];
+  budgets: BudgetLimit[];
+  goals: Goal[];
+  investments: InvestmentAccount[];
+  scenarios: Scenario[];
+  settings: Settings;
+}
