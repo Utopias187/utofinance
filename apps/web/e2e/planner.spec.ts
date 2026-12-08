@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { loadSampleData, openEmptyApp, trackErrors } from "./helpers";
+import { loadSampleData, savedIncomeCount, openEmptyApp, trackErrors } from "./helpers";
 
 test("every page renders with sample data and no errors", async ({ page }) => {
   const errors = trackErrors(page);
@@ -114,6 +114,7 @@ test("exports a backup and imports it again", async ({ page }) => {
 
   await page.getByRole("button", { name: "Erase everything" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Erase" }).click();
+  await expect.poll(() => savedIncomeCount(page)).toBe(0);
   await page.goto("/income");
   await expect(page.getByText("No income yet")).toBeVisible();
 
@@ -123,6 +124,7 @@ test("exports a backup and imports it again", async ({ page }) => {
   await page.getByRole("alertdialog").getByRole("button", { name: "Choose file" }).click();
   await (await chooser).setFiles(backup);
   await expect(page.getByText("Backup imported")).toBeVisible();
+  await expect.poll(() => savedIncomeCount(page)).toBeGreaterThan(0);
   await page.goto("/income");
   await expect(page.getByRole("heading", { name: "Salary — Northwind Labs" })).toBeVisible();
 });
