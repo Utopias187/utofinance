@@ -52,8 +52,8 @@ pub fn divide(amount: Cents, divisor: i64) -> Cents {
 /// Parses user-entered money such as `"1,234.56"`, `"$80"` or `"-12.5"`.
 ///
 /// Grouping separators, spaces and common currency symbols are ignored.
-/// More than two decimals are rounded with [`ROUNDING`]. Exponents and
-/// anything else that is not a plain decimal number are rejected.
+/// More than two decimals, exponents and anything else that is not a plain
+/// decimal amount are rejected, so a typo never becomes a different number.
 pub fn parse_money(input: &str) -> Option<Cents> {
     let cleaned: String = input.trim().chars().filter(|c| !matches!(c, ',' | ' ' | '$' | '€' | '£')).collect();
     let unsigned = cleaned.strip_prefix('-').unwrap_or(&cleaned);
@@ -62,7 +62,8 @@ pub fn parse_money(input: &str) -> Option<Cents> {
     if (whole.is_empty() && fraction.is_empty()) || !all_digits(whole) || !all_digits(fraction) {
         return None;
     }
-    if whole.len() > 13 || fraction.len() > 20 {
+    // Typed amounts with a third decimal are refused rather than silently rounded.
+    if whole.len() > 13 || fraction.len() > 2 {
         return None;
     }
     let value = Decimal::from_str(&cleaned).ok()?;
@@ -116,9 +117,6 @@ mod tests {
             ("0", 0),
             ("-12.34", -1_234),
             (" 1 000.10 ", 100_010),
-            ("0.005", 1),
-            ("0.004", 0),
-            ("19.999", 2_000),
             ("€7", 700),
         ];
         for (input, expected) in cases {
@@ -128,7 +126,7 @@ mod tests {
 
     #[test]
     fn rejects_invalid_money() {
-        for input in ["", "-", ".", "abc", "1.2.3", "12a", "1e5", "--1", "99999999999999"] {
+        for input in ["", "-", ".", "abc", "1.2.3", "12a", "1e5", "--1", "99999999999999", "0.005", "19.999"] {
             assert_eq!(parse_money(input), None, "{input}");
         }
     }
