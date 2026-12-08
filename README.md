@@ -113,7 +113,7 @@ npm run dev          # builds the wasm engine, then starts Next.js on http://loc
 |---|---|
 | `npm run build:wasm` | Builds `crates/wasm` and generates `packages/engine-wasm/dist` (runs `wasm-opt` too if installed) |
 | `npm run build` | wasm build, then the production Next.js build |
-| `npm run lint` / `npm run typecheck` | ESLint and `tsc --noEmit` |
+| `npm run lint` / `npm run typecheck` | ESLint, and `tsc --noEmit` after `next typegen` generates route types |
 | `npm test` | Rust tests, then Vitest |
 | `npm run e2e` | Playwright against a production server (run `npm run build` first) |
 
