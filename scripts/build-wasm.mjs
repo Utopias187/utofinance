@@ -43,7 +43,7 @@ run("cargo", ["build", "--release", "--locked", "--target", "wasm32-unknown-unkn
 const { target_directory: targetDir } = JSON.parse(capture("cargo", ["metadata", "--format-version", "1", "--no-deps"]));
 const wasmInput = join(targetDir, "wasm32-unknown-unknown", "release", "utofinance_wasm.wasm");
 
-run("wasm-bindgen", ["--target", "web", "--out-dir", outDir, "--out-name", "engine", wasmInput]);
+run("wasm-bindgen", ["--target", "web", "--remove-name-section", "--remove-producers-section", "--out-dir", outDir, "--out-name", "engine", wasmInput]);
 
 const wasmOutput = join(outDir, "engine_bg.wasm");
 if (commandVersion("wasm-opt")) {
