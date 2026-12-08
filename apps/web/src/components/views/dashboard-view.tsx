@@ -131,7 +131,7 @@ export function DashboardView() {
           <CardContent>
             {dashboard.goals.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No goals yet. <Link href="/goals" className="text-primary underline-offset-4 hover:underline">Add one</Link>.
+                No goals yet. <Link href="/goals" className="text-primary underline underline-offset-4">Add one</Link>.
               </p>
             ) : (
               <ul className="grid gap-4">
