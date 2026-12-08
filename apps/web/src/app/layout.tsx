@@ -33,7 +33,6 @@ export const metadata: Metadata = {
     url: "/",
   },
   twitter: { card: "summary_large_image", title: SITE.name, description: SITE.description },
-  alternates: { canonical: "/" },
 };
 
 export const viewport: Viewport = {

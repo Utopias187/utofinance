@@ -1,4 +1,5 @@
 import { ArrowRight, CalendarDays, ChartPie, Cpu, Database, FlaskConical, Lock, Receipt, Target, TrendingUp, Wallet } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { LivePreview } from "@/components/landing/live-preview";
@@ -6,6 +7,8 @@ import { SiteHeader } from "@/components/landing/site-header";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { SITE } from "@/lib/site";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const FEATURES = [
   { icon: Wallet, title: "Income", text: "Weekly, biweekly, twice-monthly, monthly and annual pay, with taxes, retirement and insurance taken out per paycheck." },
