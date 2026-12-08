@@ -17,7 +17,6 @@ import { useEditor } from "@/components/forms/use-editor";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatPercent } from "@/lib/finance/format";
 import { ACCOUNT_TYPE_LABELS } from "@/lib/finance/labels";
 import type { InvestmentAccount } from "@/lib/finance/types";
@@ -70,13 +69,13 @@ export function InvestmentsView() {
             <StatCard label="Going in each month" value={<Money cents={monthlyIn} />} hint="Your contributions plus employer match" />
             <StatCard label={`Projected in ${years} years`} value={<Money cents={end?.balance ?? 0} />} hint={end ? <><Money cents={end.growth} /> of it growth</> : undefined} />
           </div>
-          <Tabs value={String(years)} onValueChange={(v) => setYears(Number(v) as (typeof HORIZONS)[number])}>
-            <TabsList aria-label="Projection length">
-              {HORIZONS.map((h) => (
-                <TabsTrigger key={h} value={String(h)}>{h} years</TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+          <div role="group" aria-label="Projection length" className="flex gap-1">
+            {HORIZONS.map((h) => (
+              <Button key={h} variant={h === years ? "secondary" : "ghost"} size="sm" aria-pressed={h === years} onClick={() => setYears(h)}>
+                {h} years
+              </Button>
+            ))}
+          </div>
           <ChartFrame
             title="Portfolio projection"
             series={SERIES}
@@ -151,19 +150,19 @@ export function InvestmentsView() {
               </CardHeader>
               <CardContent>
                 {overview.allocation ? (
-                  <dl className="grid gap-3 text-sm">
+                  <ul className="grid gap-3 text-sm">
                     {(["stocks", "bonds", "cash"] as const).map((k) => (
-                      <div key={k} className="grid gap-1">
+                      <li key={k} className="grid gap-1">
                         <div className="flex justify-between">
-                          <dt className="capitalize">{k}</dt>
-                          <dd className="tabular-nums">{overview.allocation![k].toFixed(1)}%</dd>
+                          <span className="capitalize">{k}</span>
+                          <span className="tabular-nums">{overview.allocation![k].toFixed(1)}%</span>
                         </div>
                         <div className="h-2 rounded-full bg-muted" aria-hidden="true">
                           <div className="h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${overview.allocation![k]}%` }} />
                         </div>
-                      </div>
+                      </li>
                     ))}
-                  </dl>
+                  </ul>
                 ) : (
                   <p className="text-sm text-muted-foreground">Weighted by balance once an account holds money.</p>
                 )}

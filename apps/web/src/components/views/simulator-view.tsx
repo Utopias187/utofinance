@@ -115,7 +115,7 @@ export function SimulatorView() {
       />
       <p className="mb-4 text-sm text-muted-foreground">
         Starting from <Money cents={data.settings.startingBalanceCents} /> in cash.{" "}
-        <Link href="/settings" className="text-primary underline-offset-4 hover:underline">Change starting balance</Link>
+        <Link href="/settings" className="text-primary underline underline-offset-4">Change starting balance</Link>
       </p>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="grid content-start gap-6 lg:col-span-2">
