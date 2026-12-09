@@ -27,6 +27,7 @@ import { useFinanceStore } from "@/lib/store/finance-store";
 import { buildSampleData } from "@/lib/store/sample-data";
 import { createBackup, MAX_IMPORT_BYTES, parseBackup, toCsv } from "@/lib/store/transfer";
 import { CloudSyncCard } from "./cloud-sync-card";
+import { InstallCard } from "./install-card";
 
 const CURRENCY_OPTIONS = SUPPORTED_CURRENCIES.map((c) => ({ value: c, label: c }));
 
@@ -193,6 +194,7 @@ export function SettingsView() {
       <div className="grid gap-6">
         <PreferencesCard />
         <DataCard />
+        <InstallCard />
         <CloudSyncCard />
       </div>
     </>

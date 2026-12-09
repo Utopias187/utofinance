@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { Logo } from "@/components/brand/logo";
+import { InstallButton } from "@/components/pwa/install-button";
 import { Button } from "@/components/ui/button";
 import { SITE } from "@/lib/site";
 
@@ -27,6 +28,7 @@ export function SiteHeader() {
           <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
             <a href={SITE.repo} target="_blank" rel="noopener noreferrer">GitHub</a>
           </Button>
+          <InstallButton variant="ghost" className="hidden sm:inline-flex" />
           <ThemeToggle />
           <Button asChild size="lg" className="ml-1">
             <Link href="/dashboard">Launch app</Link>

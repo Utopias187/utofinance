@@ -39,6 +39,10 @@ const FAQ = [
     a: "A biweekly paycheck is paid 26 times a year, so the monthly average is 26 paychecks divided by 12. The calendar and simulator use the real paydays instead, which is how they find the two months a year with a third paycheck.",
   },
   {
+    q: "Can I install it or use it offline?",
+    a: "Yes. UtoFinance installs as an app from Chrome or Edge (the install icon in the address bar), from Safari on iPhone or iPad (Share, then Add to Home Screen) and from Safari on Mac (File, then Add to Dock). After your first visit every page works without a connection. Settings lists the steps for each browser.",
+  },
+  {
     q: "Is this financial advice?",
     a: "No. UtoFinance is a planning calculator. Investment projections assume a steady return and are not predictions.",
   },

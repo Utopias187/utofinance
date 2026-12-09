@@ -16,6 +16,7 @@ import { APP_NAV } from "./nav";
 import { PageSkeleton } from "./page-skeleton";
 import { PlanContext, type PlanContextValue } from "./plan-context";
 import { RecoveryScreen } from "./recovery-screen";
+import { InstallButton } from "@/components/pwa/install-button";
 import { ThemeToggle } from "./theme-toggle";
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
@@ -134,7 +135,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/" className="lg:hidden" aria-label="UtoFinance home">
             <Logo />
           </Link>
-          <div className="ml-auto lg:ml-0">
+          <div className="ml-auto flex items-center gap-1 lg:ml-0">
+            <InstallButton variant="ghost" />
             <ThemeToggle />
           </div>
         </header>
