@@ -23,6 +23,7 @@ A local-first personal finance planner. UtoFinance turns income, bills, budgets,
 - **Simulator**: scenarios that change income or spending, add monthly costs or savings, pause income or add one-time events, compared month by month with the current plan.
 - **Calendar**: paydays and bills on the dates they land.
 - **Data**: stored in IndexedDB. JSON backup and restore, and CSV export.
+- **Installable and offline**: installs as an app from Chrome, Edge and Safari, and every page works without a connection after the first visit.
 - **Optional cloud sync**: Supabase email sign-in with one row per user, protected by row-level security.
 - **Light and dark themes**, responsive layouts from phone to desktop, and keyboard and screen reader support. Every chart has a table view.
 
@@ -132,8 +133,8 @@ To enable sync, create a Supabase project, run `supabase/migrations/0001_finance
 ## Testing
 
 - **Rust** (`cargo test`): unit and integration tests for money parsing and rounding, dates and leap years, every pay frequency, semimonthly and end-of-month schedules, deductions, extra-paycheck months, budgets, goals, compounding, investments, simulation and the JSON contract.
-- **Vitest** (`apps/web`): loads the real `.wasm` in Node and checks results end to end: frequency conversions, multiple incomes, zero income and zero expenses, negative cash flow, one-time vs recurring expenses, goals, employer match, simulation with an income gap, calendar events and budget status. Also covers formatting, dates, store updates, IndexedDB persistence (including reloads, cross-tab updates and storage failures), backup import/export, CSV escaping and sync. Coverage is enforced at 85% of lines and 80% of branches.
-- **Playwright**: landing page and live preview, every app page, adding income and expenses through the forms, validation messages, data surviving a reload, backup export and re-import, budget editing, the simulator, a phone-sized viewport, and axe accessibility scans (WCAG 2.2 AA) of every page in light and dark mode.
+- **Vitest** (`apps/web`): loads the real `.wasm` in Node and checks results end to end: frequency conversions, multiple incomes, zero income and zero expenses, negative cash flow, one-time vs recurring expenses, goals, employer match, simulation with an income gap, calendar events and budget status. Also covers formatting, dates, store updates, IndexedDB persistence (including reloads, cross-tab updates and storage failures), backup import/export, CSV escaping, sync, the service worker (install, cache strategies, offline fallbacks and cleanup, run against an in-memory Cache Storage) and the install prompt. Coverage is enforced at 85% of lines and 80% of branches.
+- **Playwright**: landing page and live preview, every app page, adding income and expenses through the forms, validation messages, data surviving a reload, backup export and re-import, budget editing, the simulator, a phone-sized viewport, the web app manifest, offline loading of pages never visited, and axe accessibility scans (WCAG 2.2 AA) of every page in light and dark mode.
 
 GitHub Actions runs formatting, Clippy (native and `wasm32`), Rust tests, the wasm build, lint, typecheck, Vitest with coverage, the production build and Playwright on every push and pull request.
 
@@ -146,6 +147,18 @@ The app deploys to Vercel with **Root Directory** set to `apps/web`. `apps/web/v
 3. Builds the engine and then the Next.js app.
 
 Every page is prerendered as static HTML, and pushes to `main` deploy automatically.
+
+## Install and offline use
+
+UtoFinance is an installable web app, so there is nothing to download from a store:
+
+- **Chrome or Edge** (Windows, macOS, Linux, Android): the Install app button in the header, or the install icon in the address bar.
+- **Safari on iPhone or iPad**: Share, then Add to Home Screen.
+- **Safari on Mac**: File, then Add to Dock.
+
+Settings shows the right steps for the current browser. The installed app opens in its own window and uses the same plan stored in that browser. On iPhone and iPad the home screen app has its own storage, separate from Safari, so move a plan across with a backup file.
+
+Offline support comes from a service worker served at `/sw.js` (`apps/web/src/lib/pwa/service-worker.ts`). When it installs it caches every page plus the scripts, styles, fonts and wasm module they use. Hashed `/_next/static` files are served from the cache first; pages and everything else go to the network first and fall back to the cache. Each deployment gets its own cache, named after the Vercel deployment ID, and a new version takes over only after every open window is closed, so a running page never loses the files it was built with. Older caches are deleted when the new version activates.
 
 ## Privacy
 
