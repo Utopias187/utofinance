@@ -33,16 +33,16 @@ I needed a budget tool, I didn't want my finances leaving my device, and I wante
 
 **Decisions**
 
-- **Rust for the math.** The [first version](https://github.com/Utopias187/utofinance/commit/4d4f2b2) was TypeScript. It had to strip out floating-point noise whenever it rounded to a cent. The [Rust engine](https://github.com/Utopias187/utofinance/commit/b1ea033) uses exact decimals, so that workaround is gone. The cost is a 98 KiB download and a build that has to install Rust first.
+- **Rust for the math.** The [first version](https://github.com/Utopias187/utofinance/commit/eb18b4c) was TypeScript. It had to strip out floating-point noise whenever it rounded to a cent. The [Rust engine](https://github.com/Utopias187/utofinance/commit/aea2a70) uses exact decimals, so that workaround is gone. The cost is a 98 KiB download and a build that has to install Rust first.
 - **One place for calculations.** The TypeScript math was deleted, not kept alongside the Rust, so the two can't disagree.
 - **Savings goals are checked month by month.** The textbook formula ignores that interest is rounded every month, so it can come up a few cents short. Here it's only a first guess, which [`goals.rs`](crates/engine/src/goals.rs) raises a cent at a time until the real schedule reaches the goal.
 - **Your device first.** The plan is saved in the browser. Cloud sync is optional and off by default.
 
 **What went wrong**
 
-- **Edits could be lost.** Saving waited 250 ms after each change, so a quick reload could drop the last one. Changes come from submitted forms, not keystrokes, so the wait had no benefit. [I removed it.](https://github.com/Utopias187/utofinance/commit/aba5c66)
-- **Typos were accepted.** Typing `12.345` silently became `12.35`. [It's now refused with an explanation.](https://github.com/Utopias187/utofinance/commit/c8adfce)
-- **Every page claimed to be the home page.** One shared setting told search engines that all the app pages were copies of the landing page. [Each page now has its own address.](https://github.com/Utopias187/utofinance/commit/bd7df7c)
+- **Edits could be lost.** Saving waited 250 ms after each change, so a quick reload could drop the last one. Changes come from submitted forms, not keystrokes, so the wait had no benefit. [I removed it.](https://github.com/Utopias187/utofinance/commit/862c4dd)
+- **Typos were accepted.** Typing `12.345` silently became `12.35`. [It's now refused with an explanation.](https://github.com/Utopias187/utofinance/commit/ee23d77)
+- **Every page claimed to be the home page.** One shared setting told search engines that all the app pages were copies of the landing page. [Each page now has its own address.](https://github.com/Utopias187/utofinance/commit/f9286ef)
 
 **AI tools:** they wrote roughly half of the code, and I wrote the other half. The same automated tests run on all of it.
 
